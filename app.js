@@ -54,6 +54,36 @@ async function importBackup(file){
   await loadProgress();await loadReferences();refreshAll();$('#backupMessage').textContent=`Merged ${count} chapter records and ${refCount} reference books; skipped ${skipped+refSkipped} invalid or older records.`;showToast('Backup restored');
  }catch(e){$('#backupMessage').textContent='Restore failed: '+e.message;}
 }
+
+function safeExternalUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}}
+function renderReferences(){
+ const q=$('#referenceSearch').value.trim().toLowerCase(),paper=$('#referencePaperFilter').value,status=$('#referenceStatusFilter').value;
+ const rows=referenceBooks.filter(b=>(!q||[b.title,b.author,b.publisher,b.subject,b.paper,b.notes].join(' ').toLowerCase().includes(q))&&(paper==='all'||b.paper===paper)&&(status==='all'||b.status===status)).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+ $('#referenceSummary').textContent=`${rows.length} reference books · ${referenceBooks.length} saved`;
+ $('#referenceList').innerHTML=rows.length?rows.map(b=>{const url=safeExternalUrl(b.url);return `<article class="book-card reference-card"><div class="reference-head"><div class="class-badge">BK</div><div class="book-info"><h3>${escapeHtml(b.title)}</h3><p>${escapeHtml([b.author,b.publisher,b.edition].filter(Boolean).join(' · ')||'Book details not specified')}</p></div><span class="tag">${escapeHtml(b.status==='completed'?'COMPLETED':b.status==='reading'?'READING':'NOT STARTED')}</span></div><div class="reference-body"><div class="reference-meta"><span>${escapeHtml(b.subject||'Uncategorised')}</span><span>${escapeHtml(b.paper||'Unmapped')}</span></div>${b.notes?`<p class="reference-notes">${escapeHtml(b.notes)}</p>`:''}<div class="reference-actions">${url?`<a class="text-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a>`:''}<button class="mini-btn" data-edit-reference="${escapeHtml(b.id)}">Edit</button><button class="mini-btn danger-btn" data-delete-reference="${escapeHtml(b.id)}">Delete</button></div></div></article>`}).join(''):'<div class="empty-state">No reference books match your filters. Add your first book to build your personal reading shelf.</div>';
+}
+function openReferenceForm(id=null){
+ editingReferenceId=id;$('#referenceFormMessage').textContent='';const b=id?referenceBooks.find(x=>x.id===id):null;
+ $('#referenceFormTitle').textContent=b?'Edit reference book':'Add reference book';
+ $('#referenceTitle').value=b?.title||'';$('#referenceAuthor').value=b?.author||'';$('#referencePublisher').value=b?.publisher||'';$('#referenceEdition').value=b?.edition||'';
+ $('#referenceSubject').value=b?.subject||'';$('#referencePaper').value=b?.paper||'Prelims';$('#referenceStatus').value=b?.status||'not-started';$('#referenceUrl').value=b?.url||'';$('#referenceNotes').value=b?.notes||'';
+ $('#referenceModal').classList.remove('hidden');$('#referenceTitle').focus();
+}
+async function saveReference(){
+ const title=$('#referenceTitle').value.trim();if(!title){$('#referenceFormMessage').textContent='Book title is required.';$('#referenceTitle').focus();return;}
+ const rawUrl=$('#referenceUrl').value.trim(),url=rawUrl?safeExternalUrl(rawUrl):'';
+ if(rawUrl&&!url){$('#referenceFormMessage').textContent='Enter a valid http or https link.';return;}
+ const now=new Date().toISOString(),old=editingReferenceId?referenceBooks.find(x=>x.id===editingReferenceId):null;
+ const item={id:old?.id||('ref-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2))),title:title.slice(0,200),author:$('#referenceAuthor').value.trim().slice(0,160),publisher:$('#referencePublisher').value.trim().slice(0,160),edition:$('#referenceEdition').value.trim().slice(0,100),subject:$('#referenceSubject').value.trim().slice(0,100),paper:$('#referencePaper').value,status:$('#referenceStatus').value,url,notes:$('#referenceNotes').value.trim().slice(0,5000),createdAt:old?.createdAt||now,updatedAt:now};
+ await put('references',item);await loadReferences();renderReferences();$('#referenceModal').classList.add('hidden');showToast(old?'Reference book updated':'Reference book added');
+}
+async function deleteReference(id){
+ const item=referenceBooks.find(x=>x.id===id);if(!item)return;
+ if(!confirm(`Delete "${item.title}" from your reference books?`))return;
+ await new Promise((resolve,reject)=>{const tx=db.transaction('references','readwrite');tx.objectStore('references').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ await loadReferences();renderReferences();showToast('Reference book deleted');
+}
+
 function refreshAll(){updateDashboard();renderLibrary();renderRevision();renderNotes();renderReferences();}
 function setView(view){$$('.view').forEach(v=>v.classList.toggle('active',v.id===view+'View'));$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));let titles={dashboard:'Overview',library:'NCERT Library',revision:'Revision Desk',notes:'My Notes',references:'Reference Books'};$('#pageTitle').textContent=titles[view]||'Overview';$('#eyebrow').textContent={dashboard:'YOUR PREPARATION, IN FOCUS',library:'THE COMPLETE READING MAP',revision:'KEEP KNOWLEDGE ACTIVE',notes:'YOUR PERSONAL KNOWLEDGE BASE',references:'YOUR PERSONAL READING SHELF'}[view];}
 document.addEventListener('click',async e=>{let nav=e.target.closest('[data-view]');if(nav)setView(nav.dataset.view);let editRef=e.target.closest('[data-edit-reference]');if(editRef)openReferenceForm(editRef.dataset.editReference);let delRef=e.target.closest('[data-delete-reference]');if(delRef)await deleteReference(delRef.dataset.deleteReference);let goto=e.target.closest('[data-goto]');if(goto)setView(goto.dataset.goto);let opener=e.target.closest('[data-open-chapter]');if(opener){e.stopPropagation();if(currentChapter&&saveTimer)await flushPendingSave();openChapter(opener.dataset.openChapter);}if(e.target.matches('[data-close]')){if(currentChapter&&saveTimer)await flushPendingSave();e.target.closest('.modal').classList.add('hidden');}let head=e.target.closest('.book-head');if(head&&!e.target.closest('button'))head.closest('.book-card').classList.toggle('open');});
