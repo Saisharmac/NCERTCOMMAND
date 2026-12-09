@@ -21,8 +21,20 @@ for(const book of catalog.books){
   assert.ok(!chapterIds.has(id),'duplicate chapter id: '+id);chapterIds.add(id);chapterCount++;
  }
 }
+assert.ok(fs.existsSync('study-guides.js'),'UPSC study guides file missing');
+vm.runInNewContext(fs.readFileSync('study-guides.js','utf8'),context);
+const guides=context.window.NCERT_STUDY_GUIDES;
+assert.ok(guides&&typeof guides==='object','study guides data missing');
+for(const [id,guide] of Object.entries(guides)){
+ assert.ok(chapterIds.has(id),'study guide references unknown chapter: '+id);
+ assert.ok(Array.isArray(guide.points)&&guide.points.length>=3,'high-yield points missing: '+id);
+ assert.ok(Array.isArray(guide.links)&&guide.links.length>=2,'cross-topic links missing: '+id);
+ assert.ok(Array.isArray(guide.qa)&&guide.qa.length>=2,'Mains questions/answers missing: '+id);
+ for(const qa of guide.qa)assert.ok(qa.q&&qa.a,'incomplete Mains answer: '+id);
+}
 const html=fs.readFileSync('index.html','utf8');
-for(const id of ['chapterModal','noteEditor','chapterStatus','backupModal','exportBtn','importFile','toast','referencesView','referenceModal','referenceList','addReferenceBtn','referenceTitle','saveReferenceBtn'])assert.ok(html.includes('id="'+id+'"'),'missing UI element: '+id);
+assert.ok(html.includes('id="studyGuide"'),'chapter study guide panel missing');
+for(const id of ['chapterModal','noteEditor','chapterStatus','backupModal','exportBtn','importFile','toast','referencesView','referenceModal','referenceList','addReferenceBtn','referenceTitle','saveReferenceBtn','studyGuide'])assert.ok(html.includes('id="'+id+'"'),'missing UI element: '+id);
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
 assert.ok(manifest.name&&manifest.start_url&&manifest.display,'manifest fields missing');
 for(const icon of manifest.icons||[])assert.ok(fs.existsSync(icon.src),'manifest icon missing: '+icon.src);
@@ -35,4 +47,4 @@ assert.ok(app.includes('DB_VERSION=2'),'IndexedDB schema must be version 2');
 assert.ok(app.includes("createObjectStore('references'"),'reference books store missing');
 for(const fn of ['renderReferences','openReferenceForm','saveReference','deleteReference'])assert.ok(app.includes('function '+fn)||app.includes('async function '+fn),fn+' missing');
 assert.ok(app.includes('references};'),'reference books missing from backup export');
-console.log('NCERT Command validation passed: '+bookIds.size+' books, '+chapterCount+' chapters, reference shelf, unique IDs, valid manifest and cached assets.');
+console.log('NCERT Command validation passed: '+bookIds.size+' books, '+chapterCount+' chapters, reference shelf, '+Object.keys(guides).length+' UPSC study guides, unique IDs, valid manifest and cached assets.');
