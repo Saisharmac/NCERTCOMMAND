@@ -18,6 +18,7 @@ jobs:
         run: |
           node --check app.js
           node --check data.js
+          node --check study-guides.js
           node --check sw.js
       - name: Validate catalog, UI hooks and PWA assets
         run: node scripts/validate-catalog.cjs
