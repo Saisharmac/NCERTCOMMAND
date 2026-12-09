@@ -5,8 +5,12 @@ An Android-first, offline-capable Progressive Web App for tracking UPSC-relevant
 ## Features
 - Local-first persistence with IndexedDB (no account, server or API key)
 - Chapter checklist and study states: Not started, Currently reading, Completed
-- Chapter-wise rich-text notes (bold, italic, ordered/unordered lists), PYQ references and keywords\n- Debounced autosave for notes, PYQ references and keywords; flushes pending edits when the app is backgrounded or a chapter is changed\n- Backup restore validates chapter IDs and merges without overwriting newer local edits
+- Chapter-wise rich-text notes (bold, italic, ordered/unordered lists), PYQ references and keywords
+- Debounced autosave for notes, PYQ references and keywords; flushes pending edits when the app is backgrounded or a chapter is changed
+- Backup restore validates chapter IDs and merges without overwriting newer local edits
 - Revision flag and revision counter
+- Separate personal Reference Books shelf with add/edit/delete, author/publisher/edition metadata, UPSC paper mapping, reading status, notes and source links
+- Reference book records stored locally in a separate IndexedDB object store and included in JSON backup/restore
 - Subject/class/progress filters and global book/chapter search
 - Dashboard with overall and subject-level progress
 - JSON backup export and merge-based restore
@@ -41,5 +45,14 @@ Official references:
 - NCERT textbook transition advisory (17 March 2026): https://www.ncert.nic.in/pdf/announcement/notices/Advisory_ncertbooks.pdf
 - NCERT Geography syllabus: https://www.ncert.nic.in/pdf/syllabus/08HGPES%20%28XI-XII%29.pdf
 
-## Current catalog coverage\n- Current integrated Social Science books are included for Grade 6, Grade 7 Parts I–II, and Grade 8 Part I. The Grade 8 Part II entry is intentionally withheld pending confirmation of the latest NCERT reissue after its recall/revision notice.\n- Current Curiosity Science books are included for Grades 6–8, and the new Grade 9 Exploration and Grade 10 Science books are included. Legacy selective Science chapters for Grades 7–8 remain labelled as supplements.\n- The catalog is UPSC-focused: not every chapter in a school textbook is equally important, and selected books may be supplementary rather than primary reading.\n\n## Current quality notes\n- The catalog is a curated UPSC reading map, not a complete mirror of every current NCERT school textbook. Legacy titles are labelled as supplements and should be checked against the official NCERT portal.\n- Notes and progress remain on the browser origin; use JSON backups before clearing site data or changing the hosting URL.\n\n## Data model
-`data.js` is the read-only catalog. `progress` records are keyed by stable chapter IDs in IndexedDB, so replacing or expanding the catalog does not overwrite notes for unchanged IDs. Backup JSON includes all chapter progress and notes.
+## Current catalog coverage
+- Current integrated Social Science books are included for Grade 6, Grade 7 Parts I–II, and Grade 8 Part I. The Grade 8 Part II entry is intentionally withheld pending confirmation of the latest NCERT reissue after its recall/revision notice.
+- Current Curiosity Science books are included for Grades 6–8, and the new Grade 9 Exploration and Grade 10 Science books are included. Legacy selective Science chapters for Grades 7–8 remain labelled as supplements.
+- The catalog is UPSC-focused: not every chapter in a school textbook is equally important, and selected books may be supplementary rather than primary reading.
+
+## Current quality notes
+- The catalog is a curated UPSC reading map, not a complete mirror of every current NCERT school textbook. Legacy titles are labelled as supplements and should be checked against the official NCERT portal.
+- Notes and progress remain on the browser origin; use JSON backups before clearing site data or changing the hosting URL.
+
+## Data model
+`data.js` is the read-only NCERT catalog. `progress` records are keyed by stable chapter IDs in IndexedDB. User-created reference books are stored separately in the `references` object store. Backup JSON includes both chapter progress/notes and reference book records; older backups without a `references` array remain importable.
