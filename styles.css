@@ -30,3 +30,26 @@
  .reference-head{padding:13px}
  .reference-body{padding:11px 13px 14px}
 }
+
+/* UPSC chapter study guides */
+.study-guide{border:1px solid #39435e;border-radius:14px;padding:16px;margin:0 0 18px;background:linear-gradient(145deg,#151d34,#101729)}
+.study-guide-top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.study-guide-top h3{font-size:17px;margin:6px 0}
+.study-guide-top p{font-size:10px;color:#d8c28e;line-height:1.5;margin:0}
+.study-block{margin-top:15px}
+.study-block h4{font-size:11px;color:#e2ca91;letter-spacing:.5px;margin:0 0 8px}
+.study-block ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.study-block li{font-size:11px;line-height:1.6;color:#c4cce0}
+.connection-list li::marker{color:#d8bd7c}
+.mains-question{border:1px solid #303b58;border-radius:10px;margin:8px 0;background:#0d1426;overflow:hidden}
+.mains-question summary{cursor:pointer;padding:11px 12px;font-size:11px;line-height:1.5;color:#e2e8f7;list-style:none}
+.mains-question summary::-webkit-details-marker{display:none}
+.mains-question summary span{color:#e0c78e;font-weight:800;margin-right:5px}
+.model-answer{padding:0 12px 12px;border-top:1px solid #29334d}
+.model-answer b{display:block;color:#9bd1c3;font-size:9px;letter-spacing:1px;margin:10px 0 5px}
+.model-answer p{font-size:11px;line-height:1.7;color:#c5cee2;margin:0}
+.study-source{display:grid;gap:7px;border-top:1px solid #303b58;padding-top:11px;margin-top:14px}
+.study-source small,.study-guide-empty p{font-size:9px;color:#8f9bb8;line-height:1.6}
+.study-guide-empty{font-size:11px;line-height:1.6;color:#dce3f3}
+.study-guide-empty p{margin:5px 0 8px}
+@media(max-width:700px){.study-guide{padding:13px;margin-bottom:14px}.study-guide-top h3{font-size:15px}}
