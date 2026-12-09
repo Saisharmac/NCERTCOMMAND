@@ -35,6 +35,7 @@ async function changeRevision(delta){if(!currentChapter)return;let r=record(curr
 async function exportBackup(){await flushPendingSave();let records=await getAll('progress');let payload={app:'NCERT Command',schemaVersion:1,exportedAt:new Date().toISOString(),catalogVersion:NCERT_DATA.version,progress:records};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ncert-command-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('#backupMessage').textContent=`Exported ${records.length} chapter records.`;}
 async function importBackup(file){
  try{
+  await flushPendingSave();
   const p=JSON.parse(await file.text());
   if(p.app!=='NCERT Command'||!Array.isArray(p.progress))throw Error('This does not look like an NCERT Command backup.');
   if(p.progress.length>5000)throw Error('Backup contains an unexpectedly large number of records.');
