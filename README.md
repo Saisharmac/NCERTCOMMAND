@@ -1,0 +1,45 @@
+# NCERT Command — UPSC Tracker
+
+An Android-first, offline-capable Progressive Web App for tracking UPSC-relevant NCERT reading, revisions and chapter-wise personal notes.
+
+## Features
+- Local-first persistence with IndexedDB (no account, server or API key)
+- Chapter checklist and study states: Not started, Currently reading, Completed
+- Chapter-wise rich-text notes (bold, italic, ordered/unordered lists), PYQ references and keywords
+- Revision flag and revision counter
+- Subject/class/progress filters and global book/chapter search
+- Dashboard with overall and subject-level progress
+- JSON backup export and merge-based restore
+- PWA manifest and service worker for offline use after first successful load
+- Mobile-first cosmic dark interface
+
+## Run locally
+A service worker requires HTTPS or localhost. From this folder run:
+
+```bash
+python -m http.server 8000
+```
+
+Open `http://localhost:8000` in a browser. For Android, open the hosted HTTPS URL in Chrome, then use **⋮ → Add to Home screen** or **Install app**.
+
+## GitHub Pages deployment
+1. Create a new public repository, e.g. `ncert-command`.
+2. Upload the contents of this folder to the repository root (not the parent folder).
+3. In GitHub: **Settings → Pages → Deploy from a branch → main → / (root) → Save**.
+4. Open the published HTTPS URL on Android Chrome and install it.
+
+The app is a static site; no build step or secrets are required.
+
+## Data safety
+Progress and notes are stored in the browser's IndexedDB for this site origin. They are not automatically synced between devices or browsers. Export JSON backups regularly. Clearing site data, uninstalling the browser or changing the hosting origin can make the local database unavailable.
+
+## NCERT catalog and edition caveat
+The included catalog is a UPSC-focused reading map, not a claim that every listed legacy textbook remains the current school edition. NCERT is transitioning to new textbooks in stages. Several Classes 6–10 entries are explicitly marked `LEGACY` or `VERIFY EDITION`; use them as supplementary UPSC reading and compare the exact title/contents with the NCERT official portal before study. The Class 11–12 titles are the established subject-specific references. Chapter titles are seeded from commonly used NCERT editions and must be cross-checked against the edition you download, particularly where rationalised contents differ.
+
+Official references:
+- NCERT textbook portal: https://ncert.nic.in/textbook.php
+- NCERT textbook transition advisory (17 March 2026): https://www.ncert.nic.in/pdf/announcement/notices/Advisory_ncertbooks.pdf
+- NCERT Geography syllabus: https://www.ncert.nic.in/pdf/syllabus/08HGPES%20%28XI-XII%29.pdf
+
+## Data model
+`data.js` is the read-only catalog. `progress` records are keyed by stable chapter IDs in IndexedDB, so replacing or expanding the catalog does not overwrite notes for unchanged IDs. Backup JSON includes all chapter progress and notes.
