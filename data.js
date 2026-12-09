@@ -1,6 +1,6 @@
 /* UPSC-focused NCERT reading map. Edition notes and official NCERT links are stored per book. */
 window.NCERT_DATA = {
-  version: "1.1.0",
+  version: "1.2.0",
   updated: "2026-12-10",
   sources: [
     {label:"NCERT official textbook portal",url:"https://ncert.nic.in/textbook.php",note:"Authoritative source for current downloadable textbook editions and chapter PDFs."},
