@@ -19,7 +19,7 @@ async function saveCurrent(silent=false){
  clearTimeout(saveTimer);saveTimer=null;
  const chapter=currentChapter,id=chapter.id,old=record(id);
  const val={...old,chapterId:id,status:$('#chapterStatus').value,noteHtml:sanitizeNote($('#noteEditor').innerHTML),pyq:$('#pyqInput').value.trim(),keywords:$('#keywordInput').value.trim(),updatedAt:new Date().toISOString()};
- saveQueue=saveQueue.then(async()=>{await put('progress',val);progressMap.set(id,val);if(currentChapter?.id===id){$('#saveState').textContent='Saved just now';}updateDashboard();renderLibrary();renderRevision();renderNotes();if(!silent)showToast('Chapter saved locally');});
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{await put('progress',val);progressMap.set(id,val);if(currentChapter?.id===id){$('#saveState').textContent='Saved just now';}updateDashboard();renderLibrary();renderRevision();renderNotes();if(!silent)showToast('Chapter saved locally');});
  return saveQueue;
 }
 function scheduleSave(){clearTimeout(saveTimer);$('#saveState').textContent='Saving automatically…';saveTimer=setTimeout(()=>saveCurrent(true).catch(e=>{$('#saveState').textContent='Save failed — tap Save chapter';console.error(e);}),650);}
@@ -27,7 +27,7 @@ function flushPendingSave(){if(!currentChapter)return Promise.resolve();clearTim
 function sanitizeNote(html){
  const template=document.createElement('template');template.innerHTML=html;
  const allowed=new Set(['B','STRONG','I','EM','U','P','BR','DIV','UL','OL','LI','BLOCKQUOTE']);
- const walk=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}[...child.attributes].forEach(attr=>child.removeAttribute(attr.name));walk(child);} });};
+ const walk=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){walk(child);if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}[...child.attributes].forEach(attr=>child.removeAttribute(attr.name));}});};
  walk(template.content);return template.innerHTML;
 }
 async function toggleRevision(){if(!currentChapter)return;let r=record(currentChapter.id),v={...r,chapterId:currentChapter.id,revision:!r.revision,updatedAt:new Date().toISOString()};await put('progress',v);progressMap.set(v.chapterId,v);$('#revisionToggle').classList.toggle('on',v.revision);$('#revisionToggle').textContent=v.revision?'★ Marked for revision':'☆ Mark for revision';updateDashboard();renderRevision();}
