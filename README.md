@@ -56,3 +56,8 @@ Official references:
 
 ## Data model
 `data.js` is the read-only NCERT catalog. `progress` records are keyed by stable chapter IDs in IndexedDB. User-created reference books are stored separately in the `references` object store. Backup JSON includes both chapter progress/notes and reference book records; older backups without a `references` array remain importable.
+
+
+## UPSC chapter study briefs
+
+The chapter reader includes original UPSC-oriented study briefs where content is available: high-yield points, links to GS syllabus themes and interdisciplinary connections, and Mains-style questions with model answers. The first populated batch covers all 14 chapters of the current Class 6 integrated Social Science book. Remaining chapters are staged for subsequent content batches. The `study-guides.js` file is cached for offline use. Official NCERT book links open NCERT's own portal; the app does not host or redistribute NCERT textbook PDFs because NCERT's terms prohibit third-party hosting or repackaging of its copyrighted books.
