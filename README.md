@@ -5,12 +5,12 @@ An Android-first, offline-capable Progressive Web App for tracking UPSC-relevant
 ## Features
 - Local-first persistence with IndexedDB (no account, server or API key)
 - Chapter checklist and study states: Not started, Currently reading, Completed
-- Chapter-wise rich-text notes (bold, italic, ordered/unordered lists), PYQ references and keywords
+- Chapter-wise rich-text notes (bold, italic, ordered/unordered lists), PYQ references and keywords\n- Debounced autosave for notes, PYQ references and keywords; flushes pending edits when the app is backgrounded or a chapter is changed\n- Backup restore validates chapter IDs and merges without overwriting newer local edits
 - Revision flag and revision counter
 - Subject/class/progress filters and global book/chapter search
 - Dashboard with overall and subject-level progress
 - JSON backup export and merge-based restore
-- PWA manifest and service worker for offline use after first successful load
+- PWA manifest and versioned service worker for offline use after first successful load; new releases activate updated cached assets
 - Mobile-first cosmic dark interface
 
 ## Run locally
@@ -41,5 +41,5 @@ Official references:
 - NCERT textbook transition advisory (17 March 2026): https://www.ncert.nic.in/pdf/announcement/notices/Advisory_ncertbooks.pdf
 - NCERT Geography syllabus: https://www.ncert.nic.in/pdf/syllabus/08HGPES%20%28XI-XII%29.pdf
 
-## Data model
+## Current quality notes\n- The catalog is a curated UPSC reading map, not a complete mirror of every current NCERT school textbook. Legacy titles are labelled as supplements and should be checked against the official NCERT portal.\n- Notes and progress remain on the browser origin; use JSON backups before clearing site data or changing the hosting URL.\n\n## Data model
 `data.js` is the read-only catalog. `progress` records are keyed by stable chapter IDs in IndexedDB, so replacing or expanding the catalog does not overwrite notes for unchanged IDs. Backup JSON includes all chapter progress and notes.
